@@ -44,8 +44,11 @@ fun ShoppingListApp() {
 
     val filteredItems by remember(searchQuery, shoppingItems) {
         derivedStateOf {
-            if (searchQuery.isBlank()) shoppingItems
-            else shoppingItems.filter { it.contains(searchQuery, ignoreCase = true) }
+            if (searchQuery.isBlank()) {
+                shoppingItems
+            } else {
+                shoppingItems.filter { it.contains(searchQuery, ignoreCase = true) }
+            }
         }
     }
 
@@ -53,7 +56,7 @@ fun ShoppingListApp() {
         modifier = Modifier
             .fillMaxSize()
             .padding(WindowInsets.safeDrawing.asPaddingValues())
-            .padding(16.dp)
+            .padding(horizontal = 16.dp)
     ) {
         Title()
         ItemInput(
@@ -73,52 +76,45 @@ fun ShoppingListApp() {
         )
         Spacer(modifier = Modifier.height(16.dp))
 
+        // Tampilkan list dengan Card + animasi
         filteredItems.forEach { item ->
-            ShoppingCard(item = item)
+            ShoppingItemCard(item = item)
             Spacer(modifier = Modifier.height(8.dp))
         }
     }
 }
 
 @Composable
-fun ShoppingCard(item: String) {
-    var selected by remember { mutableStateOf(false) }
+fun ShoppingItemCard(item: String) {
+    var expanded by remember { mutableStateOf(false) }
 
-    val elevation by animateDpAsState(
-        targetValue = if (selected) 8.dp else 2.dp,
-        label = "card-elevation"
-    )
+    // animasi perubahan elevasi ketika diklik
+    val elevation by animateDpAsState(if (expanded) 8.dp else 2.dp, label = "")
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { selected = !selected },
-        elevation = CardDefaults.cardElevation(elevation),
-        colors = CardDefaults.cardColors(
-            containerColor = if (selected)
-                MaterialTheme.colorScheme.primaryContainer
-            else MaterialTheme.colorScheme.surfaceVariant
-        )
+            .clickable { expanded = !expanded },
+        elevation = CardDefaults.cardElevation(elevation)
     ) {
-        Row(modifier = Modifier.padding(16.dp)) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.Start
+        ) {
             Icon(
                 imageVector = Icons.Default.ShoppingCart,
-                contentDescription = null,
+                contentDescription = "Item Icon",
                 tint = MaterialTheme.colorScheme.primary
             )
             Spacer(modifier = Modifier.width(8.dp))
             Column {
-                Text(
-                    text = item,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = if (selected)
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    else MaterialTheme.colorScheme.onSurface
-                )
-                AnimatedVisibility(visible = selected) {
+                Text(text = item, style = MaterialTheme.typography.bodyLarge)
+                // animasi visibilitas untuk detail item
+                AnimatedVisibility(visible = expanded) {
                     Text(
-                        text = "Detail: $item",
-                        style = MaterialTheme.typography.bodySmall
+                        text = "Detail belanja: $item",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.secondary
                     )
                 }
             }

@@ -2,20 +2,12 @@ package com.example.shoppinglist.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Light Theme
-val RedLight = Color(0xFFD32F2F)
-val OnRedLight = Color(0xFFFFFFFF)
-val RedContainerLight = Color(0xFFFFCDD2)
-val OnContainerLight = Color(0xFF000000)
+val RedPrimary = Color(0xFFD32F2F)
+val RedDark = Color(0xFF9A0007)
+val RedLight = Color(0xFFFF6659)
 
-val BlackLight = Color(0xFF212121)
-val OnBlackLight = Color(0xFFFFFFFF)
+val BackgroundLight = Color(0xFFFFFFFF)
+val BackgroundDark = Color(0xFF121212)
 
-// Dark Theme
-val RedDark = Color(0xFFB71C1C)
-val OnRedDark = Color(0xFFFFFFFF)
-val RedContainerDark = Color(0xFF8A0A0A)
-val OnContainerDark = Color(0xFFFFFFFF)
-
-val BlackDark = Color(0xFF000000)
-val OnBlackDark = Color(0xFFFFFFFF)
+val TextLight = Color(0xFF000000)
+val TextDark = Color(0xFFFFFFFF)

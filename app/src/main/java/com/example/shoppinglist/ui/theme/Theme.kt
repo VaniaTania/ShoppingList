@@ -1,52 +1,31 @@
 package com.example.shoppinglist.ui.theme
 
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
 
-private val DarkColorScheme = darkColorScheme(
-    primary = RedDark,
-    onPrimary = OnRedDark,
-    primaryContainer = RedContainerDark,
-    onPrimaryContainer = OnContainerDark,
-    secondary = BlackDark,
-    onSecondary = OnBlackDark
+private val LightColors = lightColorScheme(
+    primary = RedPrimary,
+    background = BackgroundLight,
+    onPrimary = TextLight
 )
 
-private val LightColorScheme = lightColorScheme(
+private val DarkColors = darkColorScheme(
     primary = RedLight,
-    onPrimary = OnRedLight,
-    primaryContainer = RedContainerLight,
-    onPrimaryContainer = OnContainerLight,
-    secondary = BlackLight,
-    onSecondary = OnBlackLight
+    background = BackgroundDark,
+    onPrimary = TextDark
 )
 
 @Composable
 fun ShoppingListTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
+    val colors = if (darkTheme) DarkColors else LightColors
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = colors,
         typography = Typography,
+        shapes = Shapes,
         content = content
     )
 }
