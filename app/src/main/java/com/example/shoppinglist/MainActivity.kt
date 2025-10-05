@@ -1,131 +1,142 @@
 package com.example.shoppinglist
 
-import ItemInput
-import SearchInput
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.clickable
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ShoppingCart
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.example.shoppinglist.screen.HomeScreen
+import com.example.shoppinglist.screen.ProfileScreen
+import com.example.shoppinglist.screen.SettingsScreen
 import com.example.shoppinglist.ui.theme.ShoppingListTheme
-import com.example.shopinglist.components.Title
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
             ShoppingListTheme {
-                Surface(
-                    modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.background
-                ) {
-                    ShoppingListApp()
-                }
+                MainScreen()
             }
         }
     }
 }
 
-@Composable
-fun ShoppingListApp() {
-    var newItemText by rememberSaveable { mutableStateOf("") }
-    var searchQuery by rememberSaveable { mutableStateOf("") }
-    val shoppingItems = remember { mutableStateListOf<String>() }
+// 🧭 Model untuk item navigasi bawah
+data class BottomNavItem(
+    val label: String,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+    val route: String
+)
 
-    val filteredItems by remember(searchQuery, shoppingItems) {
-        derivedStateOf {
-            if (searchQuery.isBlank()) {
-                shoppingItems
-            } else {
-                shoppingItems.filter { it.contains(searchQuery, ignoreCase = true) }
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MainScreen(navController: androidx.navigation.NavHostController = rememberNavController()) {
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
+
+    val bottomItems = listOf(
+        BottomNavItem("Home", Icons.Default.Home, "home"),
+        BottomNavItem("Profile", Icons.Default.Person, "profile")
+    )
+
+    // 🧭 Drawer menu
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            ModalDrawerSheet {
+                Text(
+                    text = "Menu",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(16.dp)
+                )
+                Divider()
+                NavigationDrawerItem(
+                    label = { Text("Pengaturan") },
+                    selected = false,
+                    icon = { Icon(Icons.Default.Settings, contentDescription = "Settings") },
+                    onClick = {
+                        navController.navigate("settings")
+                    },
+                    modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                )
             }
         }
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(WindowInsets.safeDrawing.asPaddingValues())
-            .padding(horizontal = 16.dp)
     ) {
-        Title()
-        ItemInput(
-            text = newItemText,
-            onTextChange = { newItemText = it },
-            onAddItem = {
-                if (newItemText.isNotBlank()) {
-                    shoppingItems.add(newItemText)
-                    newItemText = ""
+        // 🧱 Struktur utama (BottomBar + konten)
+        Scaffold(
+            topBar = {
+                SmallTopAppBar(
+                    title = { Text("Shopping List App") },
+                    navigationIcon = {
+                        IconButton(onClick = {
+                            scope.launch { drawerState.open() }
+                        }) {
+                            Icon(
+                                imageVector = Icons.Default.Settings,
+                                contentDescription = "Menu"
+                            )
+                        }
+                    }
+                )
+            },
+            bottomBar = {
+                val currentBackStack by navController.currentBackStackEntryAsState()
+                val currentRoute = currentBackStack?.destination?.route
+                NavigationBar {
+                    bottomItems.forEach { item ->
+                        NavigationBarItem(
+                            selected = currentRoute == item.route,
+                            onClick = {
+                                navController.navigate(item.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                            icon = { Icon(item.icon, contentDescription = item.label) },
+                            label = { Text(item.label) }
+                        )
+                    }
                 }
             }
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        SearchInput(
-            query = searchQuery,
-            onQueryChange = { searchQuery = it }
-        )
-        Spacer(modifier = Modifier.height(16.dp))
+        ) { innerPadding ->
+            val currentBackStack by navController.currentBackStackEntryAsState()
+            val currentDestination = currentBackStack?.destination?.route ?: "home"
 
-        // Tampilkan list dengan Card + animasi
-        filteredItems.forEach { item ->
-            ShoppingItemCard(item = item)
-            Spacer(modifier = Modifier.height(8.dp))
-        }
-    }
-}
-
-@Composable
-fun ShoppingItemCard(item: String) {
-    var expanded by remember { mutableStateOf(false) }
-
-    // animasi perubahan elevasi ketika diklik
-    val elevation by animateDpAsState(if (expanded) 8.dp else 2.dp, label = "")
-
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { expanded = !expanded },
-        elevation = CardDefaults.cardElevation(elevation)
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            horizontalArrangement = Arrangement.Start
-        ) {
-            Icon(
-                imageVector = Icons.Default.ShoppingCart,
-                contentDescription = "Item Icon",
-                tint = MaterialTheme.colorScheme.primary
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Column {
-                Text(text = item, style = MaterialTheme.typography.bodyLarge)
-                // animasi visibilitas untuk detail item
-                AnimatedVisibility(visible = expanded) {
-                    Text(
-                        text = "Detail belanja: $item",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.secondary
-                    )
+            // ✨ Transisi halus antar layar
+            Crossfade(
+                targetState = currentDestination,
+                modifier = Modifier.padding(innerPadding)
+            ) { screen ->
+                when (screen) {
+                    "home" -> HomeScreen()
+                    "profile" -> ProfileScreen()
+                    "settings" -> SettingsScreen()
                 }
             }
         }
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, showSystemUi = true)
 @Composable
-fun ShoppingListAppPreview() {
+fun MainScreenPreview() {
     ShoppingListTheme {
-        ShoppingListApp()
+        MainScreen()
     }
 }

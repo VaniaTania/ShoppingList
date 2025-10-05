@@ -19,6 +19,7 @@ private val DarkColors = darkColorScheme(
 @Composable
 fun ShoppingListTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    dynamicColor: Boolean = true,   // <- pastikan ada ini
     content: @Composable () -> Unit
 ) {
     val colors = if (darkTheme) DarkColors else LightColors
