@@ -1,14 +1,19 @@
 package com.example.shoppinglist.screen
 
-import ItemInput
-import SearchInput
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.shopinglist.components.Title
+import com.example.shopinglist.components.Title // pakai sesuai nama file kamu
+import ItemInput
+import SearchInput
 
 @Composable
 fun HomeScreen() {
@@ -26,8 +31,7 @@ fun HomeScreen() {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(WindowInsets.safeDrawing.asPaddingValues())
-            .padding(horizontal = 16.dp)
+            .padding(16.dp)
     ) {
         Title()
         ItemInput(
@@ -46,12 +50,42 @@ fun HomeScreen() {
             onQueryChange = { searchQuery = it }
         )
         Spacer(modifier = Modifier.height(16.dp))
+
         filteredItems.forEach { item ->
-            Text(
-                text = item,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.primary
+            ShoppingCard(item)
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+    }
+}
+
+@Composable
+fun ShoppingCard(item: String) {
+    var expanded by remember { mutableStateOf(false) }
+    val elevation by animateDpAsState(if (expanded) 8.dp else 2.dp, label = "")
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { expanded = !expanded },
+        elevation = CardDefaults.cardElevation(elevation)
+    ) {
+        Row(modifier = Modifier.padding(16.dp)) {
+            Icon(
+                imageVector = Icons.Default.ShoppingCart,
+                contentDescription = "Item Icon",
+                tint = MaterialTheme.colorScheme.primary
             )
+            Spacer(modifier = Modifier.width(8.dp))
+            Column {
+                Text(text = item, style = MaterialTheme.typography.bodyLarge)
+                AnimatedVisibility(visible = expanded) {
+                    Text(
+                        text = "Detail belanja: $item",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.secondary
+                    )
+                }
+            }
         }
     }
 }

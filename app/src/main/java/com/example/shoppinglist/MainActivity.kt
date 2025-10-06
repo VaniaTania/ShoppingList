@@ -17,6 +17,8 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
 import com.example.shoppinglist.screen.HomeScreen
 import com.example.shoppinglist.screen.ProfileScreen
 import com.example.shoppinglist.screen.SettingsScreen
@@ -52,7 +54,6 @@ fun MainScreen(navController: androidx.navigation.NavHostController = rememberNa
         BottomNavItem("Profile", Icons.Default.Person, "profile")
     )
 
-    // 🧭 Drawer menu
     ModalNavigationDrawer(
         drawerState = drawerState,
         drawerContent = {
@@ -62,7 +63,7 @@ fun MainScreen(navController: androidx.navigation.NavHostController = rememberNa
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(16.dp)
                 )
-                Divider()
+                HorizontalDivider()
                 NavigationDrawerItem(
                     label = { Text("Pengaturan") },
                     selected = false,
@@ -75,11 +76,16 @@ fun MainScreen(navController: androidx.navigation.NavHostController = rememberNa
             }
         }
     ) {
-        // 🧱 Struktur utama (BottomBar + konten)
+        // 🌟 Scaffold dengan TopAppBar versi ketiga
         Scaffold(
             topBar = {
-                SmallTopAppBar(
-                    title = { Text("Shopping List App") },
+                TopAppBar(
+                    title = {
+                        Text(
+                            text = "Shopping List App",
+                            style = MaterialTheme.typography.titleLarge
+                        )
+                    },
                     navigationIcon = {
                         IconButton(onClick = {
                             scope.launch { drawerState.open() }
@@ -89,9 +95,16 @@ fun MainScreen(navController: androidx.navigation.NavHostController = rememberNa
                                 contentDescription = "Menu"
                             )
                         }
-                    }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        titleContentColor = MaterialTheme.colorScheme.onPrimary,
+                        navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
+                    )
                 )
             },
+
+            // 🧭 Bottom Navigation (bagian yang kamu kirim)
             bottomBar = {
                 val currentBackStack by navController.currentBackStackEntryAsState()
                 val currentRoute = currentBackStack?.destination?.route
@@ -115,23 +128,25 @@ fun MainScreen(navController: androidx.navigation.NavHostController = rememberNa
                 }
             }
         ) { innerPadding ->
+
             val currentBackStack by navController.currentBackStackEntryAsState()
             val currentDestination = currentBackStack?.destination?.route ?: "home"
 
-            // ✨ Transisi halus antar layar
-            Crossfade(
-                targetState = currentDestination,
+            NavHost(
+                navController = navController,
+                startDestination = "home",
                 modifier = Modifier.padding(innerPadding)
-            ) { screen ->
-                when (screen) {
-                    "home" -> HomeScreen()
-                    "profile" -> ProfileScreen()
-                    "settings" -> SettingsScreen()
-                }
+            ) {
+                composable("home") { HomeScreen() }
+                composable("profile") { ProfileScreen() }
+                composable("settings") { SettingsScreen() }
             }
+
+        }
         }
     }
-}
+
+
 
 @Preview(showBackground = true, showSystemUi = true)
 @Composable
