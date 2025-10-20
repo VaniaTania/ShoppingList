@@ -14,11 +14,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
 import com.example.shoppinglist.screen.HomeScreen
 import com.example.shoppinglist.screen.ProfileScreen
 import com.example.shoppinglist.screen.SettingsScreen
@@ -36,7 +31,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-// 🧭 Model untuk item navigasi bawah
+//  Model untuk item navigasi bawah
 data class BottomNavItem(
     val label: String,
     val icon: androidx.compose.ui.graphics.vector.ImageVector,
@@ -45,9 +40,10 @@ data class BottomNavItem(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(navController: androidx.navigation.NavHostController = rememberNavController()) {
+fun MainScreen() {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    var currentScreen by remember { mutableStateOf("home") }
 
     val bottomItems = listOf(
         BottomNavItem("Home", Icons.Default.Home, "home"),
@@ -58,93 +54,53 @@ fun MainScreen(navController: androidx.navigation.NavHostController = rememberNa
         drawerState = drawerState,
         drawerContent = {
             ModalDrawerSheet {
-                Text(
-                    text = "Menu",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(16.dp)
-                )
-                HorizontalDivider()
+                Text("Menu", modifier = Modifier.padding(16.dp))
                 NavigationDrawerItem(
                     label = { Text("Pengaturan") },
-                    selected = false,
-                    icon = { Icon(Icons.Default.Settings, contentDescription = "Settings") },
+                    selected = currentScreen == "settings",
+                    icon = { Icon(Icons.Default.Settings, null) },
                     onClick = {
-                        navController.navigate("settings")
-                    },
-                    modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
+                        currentScreen = "settings"
+                        scope.launch { drawerState.close() }
+                    }
                 )
             }
         }
     ) {
-        // 🌟 Scaffold dengan TopAppBar versi ketiga
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = {
-                        Text(
-                            text = "Shopping List App",
-                            style = MaterialTheme.typography.titleLarge
-                        )
-                    },
+                    title = { Text("Shopping List App") },
                     navigationIcon = {
-                        IconButton(onClick = {
-                            scope.launch { drawerState.open() }
-                        }) {
-                            Icon(
-                                imageVector = Icons.Default.Settings,
-                                contentDescription = "Menu"
-                            )
+                        IconButton(onClick = { scope.launch { drawerState.open() } }) {
+                            Icon(Icons.Default.Settings, "Menu")
                         }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                        navigationIconContentColor = MaterialTheme.colorScheme.onPrimary
-                    )
+                    }
                 )
             },
-
-            // 🧭 Bottom Navigation (bagian yang kamu kirim)
             bottomBar = {
-                val currentBackStack by navController.currentBackStackEntryAsState()
-                val currentRoute = currentBackStack?.destination?.route
                 NavigationBar {
                     bottomItems.forEach { item ->
                         NavigationBarItem(
-                            selected = currentRoute == item.route,
-                            onClick = {
-                                navController.navigate(item.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
-                                    }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                            icon = { Icon(item.icon, contentDescription = item.label) },
+                            selected = currentScreen == item.route,
+                            onClick = { currentScreen = item.route },
+                            icon = { Icon(item.icon, null) },
                             label = { Text(item.label) }
                         )
                     }
                 }
             }
         ) { innerPadding ->
-
-            val currentBackStack by navController.currentBackStackEntryAsState()
-            val currentDestination = currentBackStack?.destination?.route ?: "home"
-
-            NavHost(
-                navController = navController,
-                startDestination = "home",
-                modifier = Modifier.padding(innerPadding)
-            ) {
-                composable("home") { HomeScreen() }
-                composable("profile") { ProfileScreen() }
-                composable("settings") { SettingsScreen() }
+            Crossfade(targetState = currentScreen, modifier = Modifier.padding(innerPadding)) {
+                when (it) {
+                    "home" -> HomeScreen()
+                    "profile" -> ProfileScreen()
+                    "settings" -> SettingsScreen()
+                }
             }
-
-        }
         }
     }
+}
 
 
 

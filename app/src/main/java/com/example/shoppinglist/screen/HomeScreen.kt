@@ -11,7 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.shopinglist.components.Title // pakai sesuai nama file kamu
+import com.example.shopinglist.components.Title
 import ItemInput
 import SearchInput
 
